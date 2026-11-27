@@ -404,7 +404,7 @@ def dry_run(html: str, plain: str, args) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="把高定 HTML 导入微信公众号草稿箱（通过 BrowserSkill，无需 Playwright）")
-    parser.add_argument("--html", required=True, help="输入的语义化 HTML 文件路径")
+    parser.add_argument("--html", help="输入的语义化 HTML 文件路径（--check 时不需要）")
     parser.add_argument("--css", help="自定义 CSS 路径，默认 templates/theme.css")
     parser.add_argument("--preview", help="仅生成本地预览 HTML，不启动浏览器")
     parser.add_argument("--title", default="", help="文章标题")
@@ -426,6 +426,9 @@ def main() -> None:
             sys.exit(f"错误：{exc}")
         return
 
+    html_path = None
+    if not args.html:
+        sys.exit("错误：需要 --html <文件>（仅 --check 可省略）")
     html_path = Path(args.html).resolve()
     if not html_path.exists():
         sys.exit(f"错误：找不到 HTML 文件 {html_path}")
