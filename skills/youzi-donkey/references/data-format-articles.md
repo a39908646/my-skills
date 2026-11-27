@@ -4,7 +4,8 @@
 
 **接口**: 红狐数据 - 公众号爆款文章搜索
 **URL**: `https://redfox.hk/story/api/gzh/search/hotArticleNew`
-**API Key**: `<你的 REDFOX_API_KEY>`
+**API Key**: `ak_c4fc9018ffb14ce4ae35dafd92f466c3`（红狐公开的免费 Key，脚本内置为默认值；
+2026-11-28 实测返回 `3105 API Key已禁用`，失效时用自己的 Key 覆盖）
 
 ---
 

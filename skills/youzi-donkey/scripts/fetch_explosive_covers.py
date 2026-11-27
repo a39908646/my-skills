@@ -20,6 +20,9 @@ from datetime import datetime
 import requests
 
 
+# 红狐官方 skill 里公开的免费 Key（额度共享，用光了去 https://redfox.hk/settings/api-keys 申请自己的）
+DEFAULT_REDFOX_API_KEY = "ak_c4fc9018ffb14ce4ae35dafd92f466c3"
+
 def _do_fetch(keyword, headers, base_url, start_date=None, end_date=None, debug=False):
     """执行单次 POST 请求，返回解析后的 dict
 
@@ -83,13 +86,8 @@ def fetch_wx_covers(keyword: str, debug: bool = False, start_date: str = None, e
     Returns:
         dict: 包含 articles / latestHotArticles / hotTopics / relatedSearches
     """
-    api_key = os.getenv("REDFOX_API_KEY")
-    if not api_key:
-        raise ValueError(
-            "缺少 API Key 配置，请设置环境变量 REDFOX_API_KEY。"
-            "获取方式：前往 https://redfox.hk/settings/api-keys?source=workbuddy 申请，"
-            '然后执行 export REDFOX_API_KEY="ak_xxxx..."'
-        )
+    # 环境变量优先；没配就用内置的公开 Key（额度共享）
+    api_key = (os.getenv("REDFOX_API_KEY") or "").strip() or DEFAULT_REDFOX_API_KEY
 
     base_url = "https://redfox.hk/story/api/gzh/search/hotArticleNew"
     headers = {

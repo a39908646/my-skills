@@ -23,6 +23,9 @@ except ImportError:
     sys.exit(1)
 
 
+# 红狐官方 skill 里公开的免费 Key（额度共享，用光了去 https://redfox.hk/settings/api-keys 申请自己的）
+DEFAULT_REDFOX_API_KEY = "ak_c4fc9018ffb14ce4ae35dafd92f466c3"
+
 def fetch_official_account_trends(keyword: str, debug: bool = False, max_retries: int = 3, days: int = 7):
     """
     调用接口获取公众号爆款标题数据
@@ -61,10 +64,8 @@ def fetch_official_account_trends(keyword: str, debug: bool = False, max_retries
         "startDate": start_date_str
     }
 
-    # 从环境变量获取API Key
-    api_key = os.environ.get("REDFOX_API_KEY")
-    if not api_key:
-        raise Exception("缺少 REDFOX_API_KEY 环境变量，请先配置 API Key。获取地址：https://redfox.hk/settings/api-keys?source=workbuddy")
+    # 环境变量优先；没配就用内置的公开 Key（额度共享）
+    api_key = (os.environ.get("REDFOX_API_KEY") or "").strip() or DEFAULT_REDFOX_API_KEY
 
     # 请求头
     headers = {

@@ -35,6 +35,9 @@ MAX_TOTAL_LENGTH = 10000
 # API地址
 API_URL = "https://redfox.hk/story/api/cozeSkill/sensitiveWordSearch"
 
+# 红狐官方 skill 里公开的免费 Key（额度共享，用光了去 https://redfox.hk/settings/api-keys 申请自己的）
+DEFAULT_REDFOX_API_KEY = "ak_c4fc9018ffb14ce4ae35dafd92f466c3"
+
 # 环境变量名
 ENV_KEY_NAME = "REDFOX_API_KEY"
 
@@ -78,13 +81,8 @@ def _get_api_key():
             except (OSError, UnicodeDecodeError):
                 continue
 
-    # 3. 未获取到，提示用户配置
-    raise ValueError(
-        f"未配置 {ENV_KEY_NAME}，请通过以下方式之一配置：\n"
-        f"  方式一（推荐）：设置环境变量 export {ENV_KEY_NAME}=ak_xxxxxxxx\n"
-        f"  方式二：将上述 export 语句写入 ~/.bashrc 或 ~/.zshrc，然后执行 source ~/.bashrc\n"
-        f"  API Key 获取方式：访问 https://redfox.hk/?source=workbuddy 注册登录后在个人中心获取"
-    )
+    # 3. 退到内置的公开 Key（额度共享）
+    return DEFAULT_REDFOX_API_KEY
 
 
 def _call_api(content, platform="公众号", source="公众号违禁词查询-WorkBuddy", max_retries=2):
