@@ -1,0 +1,141 @@
+/* 柚子的驴 · 主题：温暖（warm）
+   气质：米色底、大圆角、棕橙强调，适合生活 / 情感 / 育儿 / 美食 / 职场陪伴类内容。
+   用法：uv run scripts/publish.py --html draft.html --theme warm ... */
+
+.article-wrap {
+  max-width: 100%;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 15px;
+  line-height: 1.85;
+  color: #3d3229;
+  letter-spacing: 0.5px;
+  padding: 10px 6px;
+}
+
+.lead-card {
+  background-color: #fdf3e7;
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin: 0 0 30px 0;
+  font-size: 14px;
+  color: #7a5b3f;
+  line-height: 1.85;
+}
+
+.sec-h2 {
+  margin: 38px 0 18px 0;
+  padding-bottom: 8px;
+  border-bottom: 2px dashed #f0d3b0;
+}
+
+.sec-num {
+  display: inline-block;
+  background-color: #e2703a;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: bold;
+  padding: 2px 8px;
+  border-radius: 10px;
+  margin-right: 10px;
+  vertical-align: middle;
+}
+
+.sec-text {
+  font-size: 18px;
+  font-weight: bold;
+  color: #4a382b;
+  vertical-align: middle;
+}
+
+.sec-h3 {
+  font-size: 16px;
+  font-weight: bold;
+  color: #c25a2b;
+  margin: 26px 0 12px 0;
+  padding-left: 10px;
+  border-left: 3px solid #f0b27a;
+}
+
+.body-p {
+  margin: 0 0 18px 0;
+  text-align: justify;
+}
+
+.hl {
+  color: #a8441c;
+  font-weight: bold;
+  background-color: #ffe6cf;
+  padding: 1px 4px;
+  border-radius: 3px;
+}
+
+.quote-box {
+  background-color: #fff8ef;
+  border: 1px dashed #eec9a0;
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin: 26px 0;
+  font-size: 15px;
+  color: #7a5b3f;
+  font-weight: bold;
+  text-align: center;
+  line-height: 1.85;
+}
+
+.callout {
+  background-color: #f2f8ef;
+  border-radius: 10px;
+  border-left: 4px solid #8bb573;
+  padding: 14px 16px;
+  margin: 24px 0;
+}
+
+.callout-title {
+  font-size: 14px;
+  font-weight: bold;
+  color: #4f7a3a;
+  margin: 0 0 6px 0;
+}
+
+.callout-body {
+  font-size: 14px;
+  color: #4a5c40;
+  margin: 0;
+  line-height: 1.8;
+}
+
+.custom-list {
+  margin: 0 0 20px 0;
+  padding-left: 20px;
+}
+
+.custom-list li {
+  margin-bottom: 10px;
+  line-height: 1.8;
+}
+
+.img-box {
+  margin: 26px 0;
+  text-align: center;
+}
+
+.img-box img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+  display: block;
+  margin: 0 auto;
+}
+
+.img-caption {
+  font-size: 12px;
+  color: #a58f7c;
+  margin: 8px 0 0 0;
+}
+
+.divider {
+  height: 1px;
+  background-color: #f0dcc6;
+  margin: 36px 0;
+}

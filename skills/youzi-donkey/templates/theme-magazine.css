@@ -1,0 +1,141 @@
+/* 柚子的驴 · 主题：杂志（magazine）
+   气质：衬线标题 + 墨绿/砖红点缀 + 大字号大间距，适合深度稿 / 人物 / 品牌稿。
+   用法：uv run scripts/publish.py --html draft.html --theme magazine ... */
+
+.article-wrap {
+  max-width: 100%;
+  box-sizing: border-box;
+  font-family: Georgia, "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", serif;
+  font-size: 16px;
+  line-height: 1.9;
+  color: #262626;
+  letter-spacing: 0.4px;
+  padding: 8px 4px;
+}
+
+.lead-card {
+  padding: 20px 22px;
+  margin: 0 0 34px 0;
+  background-color: #f4f1ea;
+  border-top: 3px solid #1f3d33;
+  font-size: 15px;
+  color: #4a4a4a;
+  line-height: 1.85;
+}
+
+.sec-h2 {
+  margin: 46px 0 20px 0;
+  padding-bottom: 8px;
+  border-bottom: 3px double #1f3d33;
+}
+
+.sec-num {
+  display: inline-block;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  font-style: italic;
+  font-weight: bold;
+  color: #a34a2a;
+  margin-right: 12px;
+  vertical-align: middle;
+}
+
+.sec-text {
+  font-size: 21px;
+  font-weight: bold;
+  color: #1f3d33;
+  letter-spacing: 1px;
+  vertical-align: middle;
+}
+
+.sec-h3 {
+  font-size: 17px;
+  font-weight: bold;
+  color: #a34a2a;
+  margin: 30px 0 12px 0;
+  letter-spacing: 0.5px;
+}
+
+.body-p {
+  margin: 0 0 20px 0;
+  text-align: justify;
+  text-indent: 0;
+}
+
+.hl {
+  color: #1f3d33;
+  font-weight: bold;
+  background-color: #eee7d8;
+  padding: 1px 3px;
+}
+
+.quote-box {
+  background-color: #faf8f3;
+  border-left: 5px solid #a34a2a;
+  padding: 20px 24px;
+  margin: 30px 0;
+  font-family: Georgia, "Songti SC", serif;
+  font-size: 17px;
+  font-style: italic;
+  color: #2f2f2f;
+  line-height: 1.8;
+}
+
+.callout {
+  background-color: #f2f5f1;
+  border-left: 4px solid #1f3d33;
+  padding: 16px 18px;
+  margin: 28px 0;
+}
+
+.callout-title {
+  font-family: Georgia, serif;
+  font-size: 14px;
+  font-weight: bold;
+  color: #1f3d33;
+  letter-spacing: 1px;
+  margin: 0 0 8px 0;
+}
+
+.callout-body {
+  font-size: 14px;
+  color: #44514a;
+  margin: 0;
+  line-height: 1.8;
+}
+
+.custom-list {
+  margin: 0 0 24px 0;
+  padding-left: 22px;
+}
+
+.custom-list li {
+  margin-bottom: 12px;
+  line-height: 1.85;
+}
+
+.img-box {
+  margin: 32px 0;
+  text-align: center;
+}
+
+.img-box img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+  margin: 0 auto;
+}
+
+.img-caption {
+  font-family: Georgia, serif;
+  font-size: 12px;
+  font-style: italic;
+  color: #8a8a8a;
+  margin: 10px 0 0 0;
+}
+
+.divider {
+  height: 1px;
+  background-color: #d8d2c4;
+  margin: 40px 0;
+}

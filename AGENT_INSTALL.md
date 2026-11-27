@@ -3,7 +3,7 @@
 你在读这份文件，说明用户让你安装本仓库的 skill。**按下面顺序执行，不要跳步，每步都有验证。**
 把你最终装到哪个目录、装了什么、还缺什么，用一两句话汇报给用户。
 
-被安装的对象：`wechat-html-publisher`（微信公众号高定排版 + 自动存草稿箱）。
+被安装的对象：`youzi-donkey`（「柚子的驴」全能公众号助手：选题/标题/正文/改写/违禁词/封面/排版/存草稿）。
 仓库：`https://github.com/a39908646/my-skills`，主分支 `main`。
 
 ---
@@ -45,10 +45,10 @@ Windows PowerShell：
 
 ## 第 1 步：检查是否已装过
 
-目标路径：`<目标目录>/wechat-html-publisher/`
+目标路径：`<目标目录>/youzi-donkey/`
 
 ```bash
-test -f "<目标目录>/wechat-html-publisher/SKILL.md" && echo "ALREADY INSTALLED" || echo "NOT INSTALLED"
+test -f "<目标目录>/youzi-donkey/SKILL.md" && echo "ALREADY INSTALLED" || echo "NOT INSTALLED"
 ```
 
 - 已存在 → **先问用户**是覆盖还是保留。不要静默覆盖用户可能改过的版本。
@@ -62,14 +62,14 @@ test -f "<目标目录>/wechat-html-publisher/SKILL.md" && echo "ALREADY INSTALL
 
 ```bash
 mkdir -p "<目标目录>" && curl -sL https://github.com/a39908646/my-skills/archive/refs/heads/main.tar.gz \
-  | tar xz -C "<目标目录>" --strip-components=2 my-skills-main/skills/wechat-html-publisher
+  | tar xz -C "<目标目录>" --strip-components=2 my-skills-main/skills/youzi-donkey
 ```
 
 ### Windows PowerShell
 
 ```powershell
 curl.exe -sL https://github.com/a39908646/my-skills/archive/refs/heads/main.tar.gz |
-  & "$env:SystemRoot\System32\tar.exe" xz -C "<目标目录>" --strip-components=2 my-skills-main/skills/wechat-html-publisher
+  & "$env:SystemRoot\System32\tar.exe" xz -C "<目标目录>" --strip-components=2 my-skills-main/skills/youzi-donkey
 ```
 
 > PowerShell 两个必须注意的坑，写错就报错而不是装错：
@@ -79,30 +79,40 @@ curl.exe -sL https://github.com/a39908646/my-skills/archive/refs/heads/main.tar.
 ### 验证（必做）
 
 ```bash
-find "<目标目录>/wechat-html-publisher" -type f
+find "<目标目录>/youzi-donkey" -type f
 ```
 
-必须恰好是这三个文件，且 `SKILL.md` 在**最外层**（不要出现 `wechat-html-publisher/wechat-html-publisher/`）：
+`SKILL.md` 必须在**最外层**（不要出现 `youzi-donkey/youzi-donkey/`）。完整结构应是：
 
 ```
 SKILL.md
-scripts/publish.py
-templates/theme.css
+icon.svg
+scripts/    doctor.py  publish.py  optimize_image.py  fetch_gzh_trends.py
+            fetch_official_account_trends.py  fetch_explosive_covers.py
+            check_sensitive_words.py  rewrite.py
+templates/  theme.css  theme-minimal.css  theme-magazine.css  theme-tech.css  theme-warm.css
+references/ data-core.md  topic-and-title.md  writing.md  rewriting.md  compliance.md
+            cover.md  typography.md  publishing.md  image-spec.md  platform-rules.md
+            data-format-articles.md  data-format-covers.md
+            cover-report-template.html  cover-report-template.md
 ```
+
+数一下：`find "<目标目录>/youzi-donkey" -type f | wc -l` 应为 **29**；
+少了 `references/` 里的文件不影响排版发布，但选题/封面/合规这几个功能会缺规程。
 
 再确认 frontmatter 能被解析：
 
 ```bash
-head -5 "<目标目录>/wechat-html-publisher/SKILL.md"
+head -5 "<目标目录>/youzi-donkey/SKILL.md"
 ```
 
-应看到 `name: wechat-html-publisher` 和一行非空的 `description:`。
+应看到 `name: youzi-donkey` 和一行非空的 `description:`。
 
 ---
 
 ## 第 3 步：运行时依赖
 
-这个 skill 发布文章时需要两样东西，**都装一次即可**：
+发布文章时需要两样东西，**都装一次即可**（红狐 Key 见 3.3，只影响数据类功能）：
 
 | 依赖 | 作用 | 检查 |
 | :-- | :-- | :-- |
@@ -149,7 +159,19 @@ pwsh -c "irm https://raw.githubusercontent.com/Tencent/BrowserSkill/main/install
 
 默认装到 `~/.local/bin`，装完同样需要重开终端或补 PATH。
 
-### 3.3 浏览器扩展（交给用户）
+### 3.3 红狐数据 Key（可选，只影响数据类功能）
+
+排版/预览/存草稿/改写都不需要它。只有这四件事要：**选题找爆款、标题生成与评分、封面分析、
+违禁词检测**。
+
+```bash
+export REDFOX_API_KEY=ak_xxxxxxxx      # PowerShell: $env:REDFOX_API_KEY = "ak_xxxxxxxx"
+```
+
+Key 由用户自己去 <https://redfox.hk/settings/api-keys> 申请，**你不要替他申请、不要猜、不要编，
+也不要把任何 Key 写进 skill 目录或仓库**。用户暂时没有就跳过——skill 会自动降级。
+
+### 3.4 浏览器扩展（交给用户）
 
 只有一个动作是 agent 做不到的，明确交给用户：
 
@@ -165,12 +187,17 @@ pwsh -c "irm https://raw.githubusercontent.com/Tencent/BrowserSkill/main/install
 按顺序跑，全绿才算装完：
 
 ```bash
-cd "<目标目录>/wechat-html-publisher"
+cd "<目标目录>/youzi-donkey"
+
+# 0) 一体体检（推荐先跑这个）
+uv run scripts/doctor.py
+#    预期：一行一项 ✅/❌，末尾列出“现在能做什么”
+#    红狐 Key 缺失 → 只有数据类功能 ⛔，这是允许的降级状态，不要当成安装失败
 
 # 1) bsk 与浏览器连接
 uv run scripts/publish.py --check
 #    预期：输出“bsk 与浏览器连接正常”，exit 0
-#    若报“没有已连接的浏览器”：扩展没装或浏览器没开，回到 3.3
+#    若报“没有已连接的浏览器”：扩展没装或浏览器没开，回到 3.4
 
 # 2) 用一个最小样例验证 CSS 内联链路（不需要浏览器）
 cat > /tmp/skill-smoke.html <<'EOF'
@@ -178,7 +205,26 @@ cat > /tmp/skill-smoke.html <<'EOF'
 EOF
 uv run scripts/publish.py --html /tmp/skill-smoke.html --preview /tmp/skill-smoke-preview.html
 #    预期：打印“预览文件已生成”，且文件里 style= 出现次数 > 0、class= 出现 0 次
+
+# 3) 主题库齐全
+uv run scripts/publish.py --list-themes
+#    预期列出：default / minimal / magazine / tech / warm
+
+# 4) 本地图片在预览里能显示（不上传、不联网）
+mkdir -p /tmp/skill-smoke-imgs && cp <任意 png> /tmp/skill-smoke-imgs/a.png
+cat > /tmp/skill-smoke-img.html <<'EOF'
+<section class="article-wrap"><section class="img-box"><img src="skill-smoke-imgs/a.png" /><p class="img-caption">图注</p></section></section>
+EOF
+uv run scripts/publish.py --html /tmp/skill-smoke-img.html --preview /tmp/skill-smoke-img-preview.html
+#    预期：打印“本地图片 1 张，以 file:// 直接引用”，预览里能看到图
+
+# 5) 图片格式闸门（确认微信不收的东西会被拦下）
+uv run scripts/optimize_image.py --check /tmp/skill-smoke-imgs/a.png
+#    预期：✅ a.png: png, XXKB（拿一张 webp 去 check 应该是 ❌ 并提示只收 png/jpg）
 ```
+
+以上都不需要登录态。**图片真机上传**（本地文件 → 公众号图片库）只能在用户已登录的浏览器里验证：
+第一篇真实草稿存完后，让他确认草稿里图片张数与源文一致即可。
 
 Windows 下 `/tmp` 换成 `$env:TEMP` 下的真实路径。
 
@@ -191,7 +237,8 @@ Windows 下 `/tmp` 换成 `$env:TEMP` 下的真实路径。
 给用户三行以内：
 
 1. 装到了哪个目录（完整路径）。
-2. 依赖状态：`uv` / `bsk` 是否有版本号，`bsk doctor` 的 `extension connected` 是否 ok。
+2. 状态：`uv run scripts/doctor.py` 的结论（哪些 ✅、哪些 ⛔），`bsk doctor` 的 `extension connected` 是否 ok，
+   以及有没有配 `REDFOX_API_KEY`。
 3. 还缺什么、下一步要人做什么（通常是装扩展，然后跑一次 `--check`）。
 
 ---
@@ -210,16 +257,16 @@ Windows 下 `/tmp` 换成 `$env:TEMP` 下的真实路径。
 ```bash
 # 单一个 skill，装到当前目录下的 skills/
 curl -sL https://github.com/a39908646/my-skills/archive/refs/heads/main.tar.gz \
-  | tar xz -C ./skills --strip-components=2 my-skills-main/skills/wechat-html-publisher
+  | tar xz -C ./skills --strip-components=2 my-skills-main/skills/youzi-donkey
 ```
 
 或者：打开 https://github.com/a39908646/my-skills → `Code` → `Download ZIP` → 解压 →
-把 `skills/wechat-html-publisher` 整个文件夹复制进目标 skills 目录。
+把 `skills/youzi-donkey` 整个文件夹复制进目标 skills 目录。
 
 ## 卸载
 
 ```bash
-rm -rf "<目标目录>/wechat-html-publisher"
+rm -rf "<目标目录>/youzi-donkey"
 ```
 
 依赖（`uv`/`bsk`）通常还有别的用途，除非用户明确要求，否则不要顺手删。

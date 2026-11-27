@@ -2,9 +2,13 @@
   "name": "my-skills",
   "version": "0.1.0",
   "private": false,
-  "description": "Collection of Pi/Agent Skills: WeChat MP high-end HTML typography and browser-automated draft publishing.",
+  "description": "Collection of Pi/Agent Skills: 柚子的驴 · all-in-one WeChat MP assistant — topic/trending research, titles, writing, rewriting, compliance check, cover design, high-end HTML typography themes and browser-automated draft publishing.",
   "keywords": [
-    "pi-package"
+    "pi-package",
+    "wechat",
+    "wechat-mp",
+    "公众号",
+    "skill"
   ],
   "license": "MIT",
   "pi": {
