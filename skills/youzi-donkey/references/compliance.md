@@ -1,9 +1,8 @@
 # 违禁词 / 合规自查
 
 发布前的最后一道闸门。基于官方违禁词库，覆盖广告法极限词、医疗美容、金融收益承诺、
-教育培训夸大宣传、虚假广告、诱导分享等 10+ 类目。默认走内置公开红狐 Key，不用配；
-Key 失效（`doctor.py --check-api` 报 3105）时按 [data-core.md](data-core.md) 第 3 节降级——
-此时**绝不能**输出「没查到违禁词」的结论。
+教育培训夸大宣传、虚假广告、诱导分享等 10+ 类目。需要 `REDFOX_API_KEY`；缺 Key 时见
+[data-core.md](data-core.md) 第 3 节——此时**绝不能**输出「没查到违禁词」的结论。
 
 ## 一、执行铁律
 
@@ -109,7 +108,7 @@ PDF → 「不支持 PDF，请转图片或文本后重试」。
 | PDF | 「不支持 PDF 文件，请转为图片或文本后重新上传」 |
 | API 超时/网络异常 | 「检测服务暂时不可用，已自动重试仍失败，请稍后重试」 |
 | API 业务错误（code≠2000） | 「检测服务返回异常，请稍后重试」 |
-| Key 被禁用/额度耗尽（3105） | 「内置红狐 Key 当前不可用（code 3105），请到 <https://redfox.hk/settings/api-keys> 申请自己的并 export REDFOX_API_KEY=ak_xxx」 |
+| 未配 Key | 「未配置 REDFOX_API_KEY，请在 <https://redfox.hk/settings/api-keys> 申请后设置环境变量」 |
 | 依赖缺失 | `uv run` 会自动装；手跑 `python3` 则提示 `pip install requests python-docx beautifulsoup4` |
 
 脚本已内置：5xx/超时自动重试 2 次；英文子串误匹配过滤（如 `Glasswing` 里的 `ass`）。

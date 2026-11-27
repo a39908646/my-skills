@@ -20,9 +20,6 @@ from datetime import datetime, timedelta
 from typing import Dict, List, Optional
 
 
-# 红狐官方 skill 里公开的免费 Key（额度共享，用光了去 https://redfox.hk/settings/api-keys 申请自己的）
-DEFAULT_REDFOX_API_KEY = "ak_c4fc9018ffb14ce4ae35dafd92f466c3"
-
 def _do_fetch(keyword: str, start_date: str, end_date: str, headers: dict, base_url: str, debug: bool = False) -> dict:
     """
     执行单次API请求
@@ -113,8 +110,9 @@ def fetch_gzh_trends(keyword: str, start_date: str = None, debug: bool = False, 
         - 总长度不超过200字符
     """
     base_url = "https://redfox.hk/story/api/gzh/search/hotArticleNew"
-    # 环境变量优先；没配就用内置的公开 Key（额度共享）
-    api_key = (os.environ.get("REDFOX_API_KEY") or "").strip() or DEFAULT_REDFOX_API_KEY
+    api_key = os.environ.get("REDFOX_API_KEY", "")
+    if not api_key:
+        raise Exception("缺少API Key：请设置环境变量 REDFOX_API_KEY。获取方式：https://redfox.hk/settings/api-keys?source=workbuddy")
     headers = {
         "Content-Type": "application/json",
         "X-API-Key": api_key

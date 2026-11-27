@@ -112,7 +112,7 @@ head -5 "<目标目录>/youzi-donkey/SKILL.md"
 
 ## 第 3 步：运行时依赖
 
-发布文章时需要两样东西，**都装一次即可**（红狐 Key 见 3.3，默认内置、通常不用配）：
+发布文章时需要两样东西，**都装一次即可**（红狐 Key 见 3.3，只影响数据类功能）：
 
 | 依赖 | 作用 | 检查 |
 | :-- | :-- | :-- |
@@ -159,24 +159,17 @@ pwsh -c "irm https://raw.githubusercontent.com/Tencent/BrowserSkill/main/install
 
 默认装到 `~/.local/bin`，装完同样需要重开终端或补 PATH。
 
-### 3.3 红狐数据 Key（默认不用配）
+### 3.3 红狐数据 Key（可选，只影响数据类功能）
 
-数据类功能（选题/标题/封面/违禁词）**默认走脚本内置的公开免费 Key**，装完即可用。
-你只需要做一件事：验一下它当前还能不能用。
-
-```bash
-uv run scripts/doctor.py --check-api
-#    ✅ Key 实测: Key 可用（code 2000）        → 到此为止，不用找用户
-#    ❌ Key 实测: Key 已禁用：API Key已禁用    → 内置 Key 失效，去第 3.4 步让用户配
-```
-
-内置 Key 失效时，**请用户自己申请**（这是他的账号，你无法代劳，也不要猜/编 Key）：
+排版/预览/存草稿/改写都不需要它。只有这四件事要：**选题找爆款、标题生成与评分、封面分析、
+违禁词检测**。
 
 ```bash
 export REDFOX_API_KEY=ak_xxxxxxxx      # PowerShell: $env:REDFOX_API_KEY = "ak_xxxxxxxx"
 ```
 
-申请地址 <https://redfox.hk/settings/api-keys>。**不要把 Key 写进 skill 目录、仓库或聊天记录。**
+Key 由用户自己去 <https://redfox.hk/settings/api-keys> 申请，**你不要替他申请、不要猜、不要编，
+也不要把任何 Key 写进 skill 目录或仓库**。用户暂时没有就跳过——skill 会自动降级。
 
 ### 3.4 浏览器扩展（交给用户）
 
@@ -199,7 +192,7 @@ cd "<目标目录>/youzi-donkey"
 # 0) 一体体检（推荐先跑这个）
 uv run scripts/doctor.py
 #    预期：一行一项 ✅/❌，末尾列出“现在能做什么”
-#    数据类功能 ⛔ → 多半是内置红狐 Key 失效，跑 doctor.py --check-api 确认；这不是安装失败
+#    红狐 Key 缺失 → 只有数据类功能 ⛔，这是允许的降级状态，不要当成安装失败
 
 # 1) bsk 与浏览器连接
 uv run scripts/publish.py --check
@@ -245,7 +238,7 @@ Windows 下 `/tmp` 换成 `$env:TEMP` 下的真实路径。
 
 1. 装到了哪个目录（完整路径）。
 2. 状态：`uv run scripts/doctor.py` 的结论（哪些 ✅、哪些 ⛔），`bsk doctor` 的 `extension connected` 是否 ok，
-   以及 `doctor.py --check-api` 的红狐 Key 实测结论（缺 Key 不算失败，但要说清）。
+   以及有没有配 `REDFOX_API_KEY`。
 3. 还缺什么、下一步要人做什么（通常是装扩展，然后跑一次 `--check`）。
 
 ---

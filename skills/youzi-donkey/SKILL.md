@@ -4,7 +4,7 @@ display_name: 柚子的驴
 icon: 🫏
 description: 全能公众号助手「柚子的驴」——找选题看爆款、起标题/给标题打分、写正文、把任意文案改写成公众号爆款风格、违禁词合规自查、爆款封面方案与生图提示词、高定 HTML 排版、直接把文章存进公众号草稿箱。当用户提到公众号、推文、选题、爆款标题、改稿、违禁词/敏感词、封面、排版、存草稿时触发。
 license: MIT
-compatibility: 排版/预览只需 uv；存草稿需要 bsk CLI + BrowserSkill 扩展；数据类功能（选题/标题/封面/违禁词）默认用内置公开红狐 Key，失效时可自备 REDFOX_API_KEY
+compatibility: 排版/预览只需 uv；存草稿需要 bsk CLI + BrowserSkill 扩展；数据类功能（选题/标题/封面/违禁词）需要 REDFOX_API_KEY，缺 Key 时自动降级
 ---
 
 # 柚子的驴 🫏
@@ -16,25 +16,21 @@ compatibility: 排版/预览只需 uv；存草稿需要 bsk CLI + BrowserSkill �
 ## 0. 先做 30 秒体检（每次新会话第一次用前跑一次）
 
 ```bash
-uv run scripts/doctor.py              # 没有 uv：python3 scripts/doctor.py
-uv run scripts/doctor.py --check-api  # 顺手验一下红狐 Key 现在还能不能用
+uv run scripts/doctor.py          # 没有 uv：python3 scripts/doctor.py
 ```
 
 它按「能干什么」告诉你缺什么、怎么补。缺的部分会自动降级，不用等修好才开始干活。
-
-数据类功能**默认就能用**：脚本内置了红狐公开的免费 Key（额度共享）。只有它被停用／额度耗尽时，
-才需要用户自己去 <https://redfox.hk/settings/api-keys> 申请并 `export REDFOX_API_KEY=...`。
 
 ## 1. 能力地图
 
 | 想干的事 | 用户大概会这么说 | 读这个 | 依赖 |
 | :-- | :-- | :-- | :-- |
-| 找选题、看同赛道在爆什么 | 「最近职场号在爆什么」「查下爆款文章」 | [references/topic-and-title.md](references/topic-and-title.md) | 内置 Key |
-| 起标题 / 给标题打分 | 「想 10 个标题」「这个标题能打几分」 | [references/topic-and-title.md](references/topic-and-title.md) | 内置 Key |
-| 从零写一篇正文 | 「写一篇关于 XXX 的公众号文章」 | [references/writing.md](references/writing.md) | 内置 Key（可选） |
+| 找选题、看同赛道在爆什么 | 「最近职场号在爆什么」「查下爆款文章」 | [references/topic-and-title.md](references/topic-and-title.md) | Key |
+| 起标题 / 给标题打分 | 「想 10 个标题」「这个标题能打几分」 | [references/topic-and-title.md](references/topic-and-title.md) | Key |
+| 从零写一篇正文 | 「写一篇关于 XXX 的公众号文章」 | [references/writing.md](references/writing.md) | Key（可选） |
 | 把已有稿子改写成公众号风 | 「把这段改成公众号爆款文案」 | [references/rewriting.md](references/rewriting.md) | 无 |
-| 发布前查违禁词 / 敏感词 | 「帮我过一遍违禁词」「会不会被限流」 | [references/compliance.md](references/compliance.md) | 内置 Key |
-| 做封面 / 看爆款封面规律 | 「配个封面」「这个赛道封面该怎么设计」 | [references/cover.md](references/cover.md) | 内置 Key |
+| 发布前查违禁词 / 敏感词 | 「帮我过一遍违禁词」「会不会被限流」 | [references/compliance.md](references/compliance.md) | Key |
+| 做封面 / 看爆款封面规律 | 「配个封面」「这个赛道封面该怎么设计」 | [references/cover.md](references/cover.md) | Key |
 | 排版成高定样式 | 「排版好看点」「高定排版」 | [references/typography.md](references/typography.md) | 无 |
 | 存进公众号草稿箱 | 「存到草稿箱」「发到公众号」 | [references/publishing.md](references/publishing.md) | bsk |
 
@@ -45,10 +41,9 @@ uv run scripts/doctor.py --check-api  # 顺手验一下红狐 Key 现在还能�
 
 1. **数据只认脚本，不脑补。** 标题参考、爆款规律、封面风格、违禁词，必须来自 `scripts/` 调接口的结果。
    接口没数据就说没数据；**禁止**拿「我知道的爆款套路」冒充数据结论。
-2. **数据不可用就降级，不许罢工、更不许编。** 默认走内置公开 Key；`doctor.py --check-api`
-   报 `3105 / 额度耗尽 / 网络不通` 时：写作、改写、排版、存草稿照常做；
-   标题生成 / 爆款检索 / 封面分析 / 违禁词检测标为「当前不可用」，把 Key 状态和申请链接给用户。
-   **不允许**偷偷用 `web_search` 顶替爆款库；用户明确接受时才可联网，并且必须标注「这不是红狐数据」。
+2. **缺 Key 就降级，不许罢工。** 体检里红狐 ❌ 时：写作、改写、排版、存草稿照常做；
+   标题生成 / 爆款检索 / 封面分析 / 违禁词检测标为「当前不可用」并给出配 Key 的链接。
+   缺 Key 时**不允许**偷偷用 `web_search` 顶替爆款库；用户明确接受时才可联网，并且必须标注「这不是红狐数据」。
 3. **顺序不能倒。** 标题生成前必先看爆款；查到的原始数据表**先完整展示**再分析；
    封面先出报告、等用户选方案，再生成图；违禁词结果三板块齐全后才谈下一步。
 4. **别谎报成功。** 草稿存完要按 [references/publishing.md](references/publishing.md) 复核正文长度；
@@ -139,7 +134,7 @@ youzi-donkey/
 
 | 现象 | 先看 |
 | :-- | :-- |
-| 数据脚本报 `3105 API Key已禁用` | 内置 Key 失效：`doctor.py --check-api` 确认，再让用户配自己的 Key（见 [references/data-core.md](references/data-core.md)） |
+| 数据脚本报 `缺少 REDFOX_API_KEY` | [references/data-core.md](references/data-core.md) |
 | 数据为空 / 不足 5 条 | 扩展时间范围（近 1→3→7→30 天），仍空就如实说 |
 | `没有已连接的浏览器` | [references/publishing.md](references/publishing.md) |
 | 草稿里正文变短 / 样式丢失 | 同上，先 `--no-save` 手工确认 |

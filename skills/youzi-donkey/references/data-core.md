@@ -14,44 +14,35 @@
 
 字段级格式见 [data-format-articles.md](data-format-articles.md) 与 [data-format-covers.md](data-format-covers.md)。
 
-## 2. Key：默认用内置公开 Key，不用配
+## 2. Key 配置
 
-脚本里写死了红狐官方 skill 里公开的免费 Key（`DEFAULT_REDFOX_API_KEY`），**开箱即用**。
-
-优先级：
-
-1. 环境变量 `REDFOX_API_KEY`
-2. Shell 配置（`~/.bashrc`、`~/.zshrc` 里的 `export`）
-3. 内置公开 Key（额度共享，可能被停用或耗尽）
-
-自己申请（额度独立、更稳）：<https://redfox.hk/settings/api-keys>，然后
+去 <https://redfox.hk/settings/api-keys> 申请（`ak_` 开头），然后任选一种：
 
 ```bash
 export REDFOX_API_KEY=ak_xxxxxxxx          # 当前 shell
 ```
+
 ```powershell
 $env:REDFOX_API_KEY = "ak_xxxxxxxx"        # Windows PowerShell
 ```
 
-**先自检再用**：
+或写进 `~/.openclaw/openclaw.json`：
 
-```bash
-uv run scripts/doctor.py --check-api     # 真发一次最小请求，看内置 Key 现在能不能用
+```json
+{ "env": { "REDFOX_API_KEY": "ak_xxxxxxxx" } }
 ```
 
-- 返回 `ok` → 数据类功能直接可用，不用配任何东西。
-- 返回 `3105 API Key已禁用` / 额度耗尽 → 内置 Key 失效了，让用户申请自己的，同上设置即可。
-- 其他错误码 → 把 code 和 msg 原样报给用户，别猜。
+脚本读取顺序：环境变量 → Shell 配置文件（`~/.bashrc`、`~/.zshrc`）。都没有就明确报缺 Key。
 
-**不要把任何 Key 写进文章、草稿或提交记录。**
+**本仓库不含任何真实 Key**，也不要往任何文档里写 Key。
 
-## 3. Key 不可用时的降级规则（强制）
+## 3. 缺 Key 的降级规则（强制）
 
-先跑 `uv run scripts/doctor.py --check-api`。红狐 ❌（Key 禁用/额度耗尽/网络不通）时：
+先跑 `uv run scripts/doctor.py`。红狐 ❌ 时：
 
 | 功能 | 降级后 |
 | :-- | :-- |
-| 找选题 / 爆款检索 | 不可用 → 告知「内置 Key 报 XXXX」+ 给申请链接；若用户坚持，可用 `web_search` 但**必须标注「非红狐数据」** |
+| 找选题 / 爆款检索 | 不可用 → 告知 + 给申请链接；若用户坚持，可用 `web_search` 但**必须标注「非红狐数据」** |
 | 标题生成 / 评分 | 不可用 → 可以把「标题结构常识」当经验建议给出，但**不许假装有数据支撑**，也不给匹配指数这类需要数据的分值 |
 | 封面分析 / 方案 | 不可用 → 只能做纯美学建议，不出「爆款规律」结论 |
 | 违禁词检测 | 不可用 → 提醒用户发布前务必自查，绝不臆造「无违禁词」的结论 |
