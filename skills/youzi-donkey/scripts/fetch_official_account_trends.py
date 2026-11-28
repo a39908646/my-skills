@@ -12,8 +12,10 @@
 
 import sys
 import os
+import re
 import argparse
 import json
+import tempfile
 from datetime import datetime, timedelta
 
 try:
@@ -81,7 +83,11 @@ def fetch_official_account_trends(keyword: str, debug: bool = False, max_retries
                 print(f"\n=== DEBUG: 第 {attempt + 1} 次尝试 ===", file=sys.stderr)
                 print(f"URL: {url}", file=sys.stderr)
                 print(f"Params: {params}", file=sys.stderr)
-                print(f"Headers: {headers}", file=sys.stderr)
+                _masked = dict(headers)
+                if _masked.get("X-API-Key"):
+                    _k = _masked["X-API-Key"]
+                    _masked["X-API-Key"] = f"{_k[:4]}…{_k[-4:]}" if len(_k) > 10 else "***"
+                print(f"Headers: {_masked}", file=sys.stderr)
 
             # 发送请求
             response = requests.get(url, params=params, headers=headers, timeout=60)
@@ -382,8 +388,19 @@ def main():
             days=args.days
         )
 
-        # 生成输出
-        output_file = args.output if args.output else f"{args.keyword}_爆款数据.md"
+        # 生成输出：默认写系统临时目录（不往工作区、更不往技能目录里拉屎）
+        skill_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+        if args.output:
+            output_file = args.output
+        else:
+            safe_kw = re.sub(r'[\\/:*?"<>|\s]+', '_', args.keyword)[:40] or "keyword"
+            output_file = os.path.join(tempfile.gettempdir(), f"{safe_kw}_爆款数据.md")
+        target = os.path.abspath(output_file)
+        if target.startswith(skill_root + os.sep):
+            raise Exception(
+                f"输出路径落在技能安装目录里（{target}）。"
+                "换个 --output <路径>（默认会写到系统临时目录）。"
+            )
         content = generate_markdown_output(args.keyword, data, output_file)
 
         # 输出JSON结果
@@ -391,7 +408,7 @@ def main():
             "status": "success",
             "keyword": args.keyword,
             "days": args.days,
-            "total_count": len(data.get("tenWReadingRank", [])) +
+            "total_count": len(data.get("oneWReadingRank", [])) +
                           len(data.get("originalRank", [])),
             "output_file": output_file,
             "message": f"成功获取{args.keyword}的爆款数据，已保存到{output_file}"

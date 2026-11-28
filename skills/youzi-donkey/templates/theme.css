@@ -135,3 +135,171 @@
   background-color: #eeeeee;
   margin: 32px 0;
 }
+
+/* ===== 扩展组件层（2026-11-28）===== */
+/* 给「设计元素丰富」用的补充组件。全部 inline-block / table，
+   不用 flex / grid —— 微信正文对它们支持不稳。 */
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 3px;
+  font-weight: bold;
+  color: #d97706;
+  margin: 0 0 10px 0;
+}
+.badge-row { margin: 0 0 18px 0; }
+.badge {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: bold;
+  color: #ffffff;
+  background-color: #1a1a1a;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin: 0 6px 6px 0;
+}
+.badge-soft {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: bold;
+  color: #1a1a1a;
+  background-color: #f7f8fa;
+  border: 1px solid #e6e6e6;
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin: 0 6px 6px 0;
+}
+.stat-row { margin: 20px 0 14px 0; }
+.stat-card {
+  display: inline-block;
+  width: 30%;
+  box-sizing: border-box;
+  vertical-align: top;
+  padding: 12px 8px;
+  margin: 0 1.5% 10px 0;
+  background-color: #f7f8fa;
+  border-radius: 10px;
+  text-align: center;
+}
+.stat-num {
+  display: block;
+  font-size: 20px;
+  font-weight: bold;
+  color: #1a1a1a;
+  line-height: 1.25;
+}
+.stat-label {
+  display: block;
+  font-size: 12px;
+  color: #777777;
+  margin-top: 4px;
+}
+.step-list { margin: 18px 0 22px 0; }
+.step-item { margin: 0 0 14px 0; }
+.step-num {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  line-height: 22px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: bold;
+  color: #ffffff;
+  background-color: #1a1a1a;
+  border-radius: 50%;
+  vertical-align: middle;
+  margin-right: 8px;
+}
+.step-body {
+  display: inline-block;
+  width: 80%;
+  box-sizing: border-box;
+  vertical-align: middle;
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.7;
+  color: #2c2c2c;
+}
+.compare-row { margin: 20px 0 10px 0; }
+.compare-card {
+  display: inline-block;
+  width: 47%;
+  box-sizing: border-box;
+  vertical-align: top;
+  padding: 12px;
+  margin: 0 2% 10px 0;
+  background-color: #f7f8fa;
+  border-radius: 10px;
+}
+.compare-head {
+  font-size: 13px;
+  font-weight: bold;
+  color: #1a1a1a;
+  margin: 0 0 6px 0;
+}
+.compare-body {
+  font-size: 13px;
+  line-height: 1.7;
+  color: #2c2c2c;
+  margin: 0;
+}
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 20px 0;
+  font-size: 13px;
+}
+.data-table th {
+  background-color: #f7f8fa;
+  color: #1a1a1a;
+  font-weight: bold;
+  padding: 8px 10px;
+  border: 1px solid #e6e6e6;
+  text-align: left;
+}
+.data-table td {
+  padding: 8px 10px;
+  border: 1px solid #e6e6e6;
+  color: #2c2c2c;
+}
+.toc {
+  margin: 20px 0 26px 0;
+  padding: 14px 16px;
+  background-color: #f7f8fa;
+  border-radius: 10px;
+  border-left: 3px solid #1a1a1a;
+}
+.toc-title {
+  font-size: 12px;
+  letter-spacing: 2px;
+  font-weight: bold;
+  color: #1a1a1a;
+  margin: 0 0 8px 0;
+}
+.toc-item { font-size: 13px; margin: 0 0 4px 0; color: #2c2c2c; }
+.end-card {
+  margin: 30px 0 8px 0;
+  padding: 18px;
+  background-color: #f7f8fa;
+  border-top: 3px solid #1a1a1a;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #2c2c2c;
+  text-align: center;
+}
+.end-card strong { color: #1a1a1a; }
+.compare-card img {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 8px;
+  display: block;
+  margin: 0 0 8px 0;
+}
+.lead-card img {
+  width: 100%;
+  box-sizing: border-box;
+  border-radius: 8px;
+  display: block;
+  margin: 0 0 10px 0;
+}
+/* ===== 扩展组件层结束 ===== */

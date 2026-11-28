@@ -82,11 +82,14 @@ def check_py_deps() -> dict:
     wanted = {"requests": "爆款数据脚本", "docx": "违禁词检测读 .docx",
               "bs4": "违禁词检测读网页"}
     missing = {mod: why for mod, why in wanted.items() if not _has_module(mod)}
-    detail = "全部就绪" if not missing else "缺少：" + "、".join(f"{m}（{w}）" for m, w in missing.items())
+    detail = ("本解释器已装齐" if not missing else
+              "本解释器缺：" + "、".join(f"{m}（{w}）" for m, w in missing.items())
+              + "；但用 uv run 跑脚本会自动装，不影响使用")
     return {
         "ok": not missing,
+        "advisory": True,
         "detail": detail,
-        "fix": None if not missing else "用 uv run 执行脚本可自动装依赖；或 pip install requests python-docx beautifulsoup4",
+        "fix": None if not missing else "只有直接 `python scripts/xxx.py` 才需要 pip install requests python-docx beautifulsoup4",
     }
 
 
@@ -143,8 +146,10 @@ def main() -> None:
 
     can_typeset = results["python"]["ok"]
     can_publish = can_typeset and results["bsk"]["ok"]
-    can_data = results["redfox"]["ok"] and results["deps"]["ok"]
-    can_compliance = can_data
+    # 数据/合规脚本都自带 PEP 723 依赖，`uv run` 会自己装；
+    # 用本解释器里装没装 requests 来卡它们，只会把可用功能误报成不可用。
+    can_data = results["redfox"]["ok"]
+    can_compliance = results["redfox"]["ok"]
 
     summary = {
         "排版 / 本地预览": can_typeset,
@@ -160,9 +165,14 @@ def main() -> None:
     print("🫏 柚子的驴 · 环境体检\n")
     for key, _, _ in CHECKS:
         item = results[key]
-        mark = "✅" if item["ok"] else "❌"
+        # advisory：只作提醒，不影响能力判定（例如本解释器没装 requests，
+        # 但脚本走 uv run 自带依赖），不要拿 ❌ 吓人
+        if item.get("advisory") and not item["ok"]:
+            mark = "⚠️"
+        else:
+            mark = "✅" if item["ok"] else "❌"
         print(f"{mark} {item['label']}: {item['detail']}")
-        if not item["ok"] and item.get("fix"):
+        if not item["ok"] and item.get("fix") and not item.get("advisory"):
             print(f"   ↳ 修法: {item['fix']}")
         for line in item.get("evidence", []):
             print(f"     | {line}")

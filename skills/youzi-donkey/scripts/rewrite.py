@@ -35,7 +35,7 @@ except ImportError:
 
 # ── 路径 ──────────────────────────────────────────────────────────────────────
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
-RULES_FILE = os.path.join(SCRIPT_DIR, '..', 'assets', 'platform-rules.md')
+RULES_FILE = os.path.join(SCRIPT_DIR, '..', 'references', 'platform-rules.md')
 
 # ── 平台 ──────────────────────────────────────────────────────────────────────
 PLATFORM = '公众号'

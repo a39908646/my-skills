@@ -26,11 +26,12 @@ except ImportError as e:
     print(json.dumps({"status": "error", "error": f"缺少依赖库: {str(e)}"}, ensure_ascii=False))
     sys.exit(1)
 
-# API单次查询最大字符数
-MAX_CONTENT_LENGTH = 3000
+# API 单次最多 2000 字符（实测：超了返回 code=1003
+# "body.content 参数长度超过限制（2999字符），最大允许2000字符"——文档里的 3000 是错的）
+MAX_CONTENT_LENGTH = 2000
 
-# 内容总字数上限（超过此值直接提示用户手动分批，不执行检测）
-MAX_TOTAL_LENGTH = 10000
+# 内容总字数上限：超过就报错，不静默截断（分片只解决单次上限，不解决总长）
+MAX_TOTAL_LENGTH = 20000
 
 # API地址
 API_URL = "https://redfox.hk/story/api/cozeSkill/sensitiveWordSearch"
@@ -170,7 +171,9 @@ def extract_from_file(file_path):
 
     file_ext = os.path.splitext(file_path)[1].lower()
 
-    if file_ext in ['.doc', '.docx']:
+    if file_ext == '.doc':
+        raise Exception("旧版 .doc 读不了（python-docx 只支持 .docx），请先另存为 .docx")
+    if file_ext == '.docx':
         doc = Document(file_path)
         text = ""
         for paragraph in doc.paragraphs:
@@ -183,7 +186,7 @@ def extract_from_file(file_path):
         with open(file_path, 'r', encoding='utf-8', errors='replace') as f:
             return f.read().strip()
     else:
-        raise Exception(f"不支持的文件类型: {file_ext}，仅支持图片、TXT、DOC、DOCX等文本类型文件")
+        raise Exception(f"不支持的文件类型: {file_ext}，仅支持 TXT / MD / DOCX / HTML 等文本文件（图片不做 OCR）")
 
 
 def extract_from_web(url):
@@ -248,93 +251,126 @@ def extract_from_web(url):
         raise Exception(f"网页内容提取失败: {str(e)}")
 
 
-def check_sensitive_words(content):
+def _split_content(content, limit=MAX_CONTENT_LENGTH):
+    """按句末标点/换行切分，尽量不切断词语。"""
+    if len(content) <= limit:
+        return [content]
+    chunks, cur = [], ""
+    for seg in re.split(r"(?<=[。！？；!?;\n])", content):
+        if len(cur) + len(seg) > limit and cur:
+            chunks.append(cur)
+            cur = seg
+        else:
+            cur += seg
+        while len(cur) > limit:  # 单句本身就超长，只能硬切
+            chunks.append(cur[:limit])
+            cur = cur[limit:]
+    if cur.strip():
+        chunks.append(cur)
+    return [c for c in chunks if c.strip()]
+
+
+def _contexts(text, word, radius=14, limit=3):
+    """给每个命中词抓几段上下文，方便人（或 agent）判断是真违规还是子串误报。"""
+    out = []
+    start = 0
+    while len(out) < limit:
+        idx = text.find(word, start)
+        if idx < 0:
+            break
+        left = max(0, idx - radius)
+        right = min(len(text), idx + len(word) + radius)
+        snippet = re.sub(r"\s+", " ", text[left:right]).strip()
+        out.append(("…" if left > 0 else "") + snippet + ("…" if right < len(text) else ""))
+        start = idx + len(word)
+    return out
+
+
+def check_sensitive_words(content, debug=False):
+    """调用公众号违禁词检测 API。
+
+    长文按 3000 字分片（API 单次上限），逐片检测后合并；超过 MAX_TOTAL_LENGTH
+    直接报错，让调用方自己切，不静默截断。
+
+    返回值刻意**不回显全文**：只给命中词、次数、上下文片段。原文动辄几千字，
+    回显一份（更别说两份）既没用又容易把上下文撑爆。
     """
-    调用公众号违禁词检测API（POST方式，参数通过请求体传递）
-
-    Args:
-        content: 待检测的文案内容
-
-    Returns:
-        dict: 包含检测结果和格式化HTML的字典
-    """
-
-    # 内容长度校验
-    if len(content) > MAX_CONTENT_LENGTH:
+    total = len(content)
+    if total > MAX_TOTAL_LENGTH:
         return {
             "status": "error",
             "platform": "公众号",
-            "original_content": content[:200] + "...",
-            "error": f"文案内容过长（{len(content)}字符），单次上限为{MAX_CONTENT_LENGTH}字符，请缩减后重试"
+            "length": total,
+            "error": (f"文案 {total} 字，超过单次检测总上限 {MAX_TOTAL_LENGTH} 字。"
+                      "拆成几段分别检测（脚本会自动按 3000 字分片调接口，但不再往上加总长）。"),
         }
+    if not content.strip():
+        return {"status": "error", "platform": "公众号", "error": "内容为空"}
 
+    chunks = _split_content(content)
+    merged: dict[str, dict] = {}
+    types: list[str] = []
     try:
-        # 调用API
-        api_data = _call_api(content)
-
-        # 从API返回的content中提取违禁词列表
-        api_content = api_data.get("content") or ""
-        original_content = api_data.get("originalContent") or content
-        prohibited_words_type = api_data.get("prohibitedWordsType") or []
-
-        # 提取违禁词文本（兼容banned-word/sensitive-word/industry-banned-word三种类名，去重）
-        sensitive_words = list(dict.fromkeys(
-            re.findall(r'<span class="(?:banned-word|sensitive-word|industry-banned-word)">(.*?)</span>', api_content)
-        ))
-
-        # 将所有违禁词标签样式统一替换为color:red样式
-        html_content = re.sub(
-            r'<span class="(?:banned-word|sensitive-word|industry-banned-word)">',
-            '<span style="color:red">',
-            api_content
-        )
-
-        # 过滤英文误匹配：API会将英文单词内部子串误标为违禁词（如"Glasswing"中的"ass"）
-        english_words = re.findall(r'[A-Za-z]+', original_content)
-        false_positive_words = set()
-        for ew in english_words:
-            for sw in sensitive_words:
-                if sw.isascii() and sw.isalpha() and sw.lower() in ew.lower() and sw.lower() != ew.lower():
-                    false_positive_words.add(sw)
-
-        # 从sensitive_words中移除误匹配项
-        sensitive_words = [w for w in sensitive_words if w not in false_positive_words]
-
-        # 从html_content中移除误匹配的span标签，还原为纯文本
-        for fpw in false_positive_words:
-            escaped = re.escape(fpw)
-            html_content = re.sub(
-                rf'<span style="color:red">{escaped}</span>',
-                fpw,
-                html_content
+        for chunk in chunks:
+            api_data = _call_api(chunk)
+            api_content = api_data.get("content") or ""
+            original = api_data.get("originalContent") or chunk
+            for t in (api_data.get("prohibitedWordsType") or []):
+                if t not in types:
+                    types.append(t)
+            words = re.findall(
+                r'<span class="(?:banned-word|sensitive-word|industry-banned-word)">(.*?)</span>',
+                api_content,
             )
+            for word in dict.fromkeys(words):
+                item = merged.setdefault(word, {"word": word, "count": 0, "contexts": []})
+                item["count"] += original.count(word) or 1
+                for ctx in _contexts(original, word):
+                    if ctx not in item["contexts"] and len(item["contexts"]) < 3:
+                        item["contexts"].append(ctx)
+            if debug:
+                print(f"--- chunk {len(chunk)} 字，命中 {len(words)} 处 ---\n"
+                      f"{api_content[:800]}", file=sys.stderr)
+    except Exception as exc:
+        return {"status": "error", "platform": "公众号", "length": total, "error": str(exc)}
 
-        result = {
-            "status": "success",
-            "platform": "公众号",
-            "original_content": original_content,
-            "sensitive_words": sensitive_words,
-            "prohibited_words_type": prohibited_words_type,
-            "word_count": len(sensitive_words),
-            "html_content": html_content
-        }
+    # 过滤英文子串误报（API 会把 "Glasswing" 里的 "ass" 标成违禁词）
+    english_words = re.findall(r"[A-Za-z]+", content)
+    hits = []
+    dropped = []
+    for word, item in merged.items():
+        if word.isascii() and word.isalpha():
+            bad = any(word.lower() in ew.lower() and word.lower() != ew.lower() for ew in english_words)
+            if bad:
+                dropped.append(word)
+                continue
+        hits.append(item)
 
-        return result
+    # 长的命中词排前面：`第一`/`极低`/`处方` 这类是有效信号，单字多半是子串
+    hits.sort(key=lambda h: (-len(h["word"]), -h["count"]))
 
-    except ValueError as e:
-        return {
-            "status": "error",
-            "platform": "公众号",
-            "original_content": content,
-            "error": str(e)
-        }
-    except Exception as e:
-        return {
-            "status": "error",
-            "platform": "公众号",
-            "original_content": content,
-            "error": f"处理失败: {str(e)}"
-        }
+    notes = []
+    singles = [h["word"] for h in hits if len(h["word"]) == 1]
+    if singles:
+        notes.append(
+            "有 %d 个单字命中（%s）：多为子串误报（如「局」来自「局面」），"
+            "先看 contexts 再决定改不改。" % (len(singles), "、".join(singles))
+        )
+    if dropped:
+        notes.append("已过滤英文子串误报：%s" % "、".join(dropped))
+    if len(chunks) > 1:
+        notes.append("正文 %d 字，已按 %d 字分 %d 片检测后合并。" % (total, MAX_CONTENT_LENGTH, len(chunks)))
+
+    return {
+        "status": "success",
+        "platform": "公众号",
+        "length": total,
+        "chunks": len(chunks),
+        "word_count": len(hits),
+        "prohibited_words_type": types,
+        "hits": hits,
+        "notes": notes,
+    }
 
 
 def main():
@@ -346,6 +382,7 @@ def main():
     group.add_argument("--url", help="网页地址")
 
     parser.add_argument("--extract-only", action="store_true", help="仅提取文本不检测，返回提取的文本内容和长度")
+    parser.add_argument("--debug", action="store_true", help="把每片的原始高亮 HTML 打到 stderr（排错用）")
 
     args = parser.parse_args()
 
@@ -374,7 +411,7 @@ def main():
         return
 
     # 调用违禁词检测
-    result = check_sensitive_words(text)
+    result = check_sensitive_words(text, debug=args.debug)
     print(json.dumps(result, ensure_ascii=False))
 
 

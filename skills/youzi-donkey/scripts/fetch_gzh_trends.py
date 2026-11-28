@@ -128,14 +128,14 @@ def fetch_gzh_trends(keyword: str, start_date: str = None, debug: bool = False, 
         result["expandedDays"] = days_diff
         return result
 
-    # 用户未指定时间，默认近7天
-    start_7 = (datetime.now() - timedelta(days=7)).strftime("%Y-%m-%d")
+    # 用户未指定时间，默认近 7 天（含今天 → 回退 6 天）
+    start_7 = (datetime.now() - timedelta(days=6)).strftime("%Y-%m-%d")
     result = _do_fetch(keyword, start_7, end_date, headers=headers, base_url=base_url, debug=debug)
     articles = result.get("articles", [])
 
     # 近7天数据不足10条且允许自动拓展，拓展至近30天
     if len(articles) < 10 and auto_expand:
-        start_30 = (datetime.now() - timedelta(days=30)).strftime("%Y-%m-%d")
+        start_30 = (datetime.now() - timedelta(days=29)).strftime("%Y-%m-%d")
         result = _do_fetch(keyword, start_30, end_date, headers=headers, base_url=base_url, debug=debug)
         result["expandedDays"] = 30
         result["expandedHint"] = "近7天数据不足，已自动拓展至近30天"
@@ -218,8 +218,15 @@ def format_output(data: dict, max_items: int = 10) -> str:
     articles = dedup_items(articles)
 
     # 截取指定数量
+    fetched_total = len(articles)
     display_articles = articles[:max_items] if max_items is not None else articles
     display_total = len(display_articles)
+
+    def cell(value) -> str:
+        """接口有些字段会是 null，直接格式化会在表里打出 None。"""
+        if value is None or value == "" or value == "null":
+            return "-"
+        return str(value)
 
     # 输出标题
     keyword = data.get("keyword", "")
@@ -228,7 +235,10 @@ def format_output(data: dict, max_items: int = 10) -> str:
 
     output.append(f"# 公众号爆款数据分析报告\n")
     output.append(f"\n**关键词**：{keyword}")
-    output.append(f"\n**爆款总数**：{display_total} 条")
+    if fetched_total > display_total:
+        output.append(f"\n**共抓到**：{fetched_total} 条（本次展示阅读数前 {display_total} 条）")
+    else:
+        output.append(f"\n**共抓到**：{display_total} 条")
     output.append(f"\n**统计时间**：近 {expanded_days} 天")
 
     if expanded_hint:
@@ -254,7 +264,6 @@ def format_output(data: dict, max_items: int = 10) -> str:
 
     # 输出爆款文章表格
     output.append(f"\n## 爆款文章列表（共 {display_total} 条）\n\n")
-
     output.append("| 序号 | 标题 | 作者 | **阅读数** | 在看 | 点赞 | 评论 |")
     output.append("|------|------|------|---------|------|------|------|")
 
@@ -269,7 +278,8 @@ def format_output(data: dict, max_items: int = 10) -> str:
         comments_count = item.get('commentsCount', '0')
         # API没有返回shareCount字段，暂时不显示
 
-        output.append(f"| {idx} | {title} | {author_str} | **{clicks_count}** | {watch_count} | {like_count} | {comments_count} |")
+        output.append(f"| {idx} | {title} | {author_str} | **{cell(clicks_count)}** | "
+                      f"{cell(watch_count)} | {cell(like_count)} | {cell(comments_count)} |")
 
     output.append("\n\n---\n\n")
     output.append("*数据来源：红狐数据公众号爆款雷达，每日更新最新热门内容*\n")
